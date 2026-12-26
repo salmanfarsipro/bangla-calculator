@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Bangla Calculator</title>
+<meta name="application-name" content="Bangla Calculator">
+<meta name="apple-mobile-web-app-title" content="Bangla Calculator">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--a:#D97757;--ink:#231F1E;--mute:#8F8582;--line:#EFE9E6;--key:#F6F4F3;--soft:#FBEAE4;--font:'Anek Bangla','Noto Sans Bengali',sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none;touch-action:none!important}
+::selection{background:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);color:var(--ink);background:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);user-select:none;-webkit-user-select:none}
+.calc{width:100%;max-width:400px;height:100%;max-height:760px;display:flex;flex-direction:column;gap:14px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:28px}
+.top{flex:0 0 34%;min-height:0;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600}
+header i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--a);color:#fff}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 4px;border-bottom:1px solid var(--line);overflow:hidden}
+.row{display:flex;justify-content:flex-end;align-items:center;white-space:nowrap;overflow:hidden;flex-shrink:0}
+#hist{height:24px;font-size:15px;color:var(--mute)}
+#main{height:60px;font-weight:600;font-size:46px}
+#prev{height:30px;font-size:20px;color:var(--a)}
+.keys{flex:1;min-height:0;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vh,11px)}
+button{display:grid;place-items:center;min-height:0;font:500 clamp(20px,3.8vh,30px) var(--font);color:var(--ink);background:var(--key);border:0;border-radius:clamp(12px,2.2vh,18px);cursor:pointer;transition:background-color .12s}
+button:active{background:#E9E5E3}
+button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.op,.del,.ac{color:var(--a);background:var(--soft)}
+.op:active,.del:active,.ac:active{background:#F5D6CB}
+.eq{color:#fff;background:var(--a)}
+.eq:active{background:#C4654A}
+.ac{grid-column:span 2;font-weight:600;font-size:clamp(17px,2.8vh,22px)}
+svg{width:clamp(20px,3.6vh,28px);height:clamp(20px,3.6vh,28px);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:560px) and (orientation:portrait){header{display:none}}
+@media (max-height:520px) and (orientation:landscape){
+.calc{flex-direction:row;max-width:760px;border-radius:22px;padding:10px}
+.top,.keys{flex:1;min-width:0}
+.keys{gap:6px}
+}
+/* বিজ্ঞাপন ও ইনস্টল */
+.top{min-height:min-content}
+.screen{min-height:128px}
+header .inst{margin-left:auto;height:34px;padding:0 14px;border-radius:10px;background:var(--soft);color:var(--a);font:600 15px var(--font)}
+.inst[hidden]{display:none}
+.ad{position:relative;flex:none;width:100%;aspect-ratio:32/5;border-radius:12px;overflow:hidden;background:var(--key);pointer-events:none}
+.ad span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;letter-spacing:.2em;color:var(--mute)}
+.ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--key)}
+.ad img.go{transition:transform .45s ease}
+.pop{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.74);padding:12px}
+.pop[hidden]{display:none}
+.popbox{display:flex;flex-direction:column;gap:10px;width:min(86vw,360px,calc((100vh - 180px) * .8));width:min(86vw,360px,calc((100dvh - 180px) * .8))}
+.popx{align-self:flex-end;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font:600 20px var(--font)}
+.popx:active{background:rgba(0,0,0,.85)}
+.popx:disabled{color:#fff;opacity:1;cursor:default}
+.popx:disabled:active{background:rgba(0,0,0,.62)}
+.popimg{width:100%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--key);pointer-events:none}
+.popimg img{display:block;width:100%;height:100%;object-fit:cover}
+.popgo{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:#2b2b2c;color:#fff;font-size:19px;font-weight:600;text-decoration:none;cursor:pointer}
+.popgo:active{background:#3d3d3f}
+.popgo:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.popgo[hidden]{display:none}
+@media (max-height:640px){.screen{min-height:116px;padding:4px}#hist{height:20px}#prev{height:24px;font-size:17px}}
+</style>
+</head>
+<body>
+<main class="calc">
+  <section class="top">
+    <header><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M9 12h0M12 12h0M15 12h0M9 16.5h0M12 16.5h0M15 16.5h0"/></svg></i>Bangla Calculator<button class="inst" id="install" type="button" hidden>ইনস্টল</button></header>
+    <div class="ad" id="ad" aria-label="বিজ্ঞাপন"><span>AD</span></div>
+    <div class="screen" aria-live="polite">
+      <div class="row" id="hist"></div>
+      <div class="row" id="main"><span id="val">০</span></div>
+      <div class="row" id="prev"></div>
+    </div>
+  </section>
+  <section class="keys">
+    <button class="ac" data-k="ac">সব মুছুন</button>
+    <button class="del" data-k="del" aria-label="এক ঘর মুছুন"><svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12zM17 9l-6 6M11 9l6 6"/></svg></button>
+    <button class="op" data-k="/" aria-label="ভাগ"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 6h0M12 18h0"/></svg></button>
+    <button data-k="7">৭</button><button data-k="8">৮</button><button data-k="9">৯</button>
+    <button class="op" data-k="*" aria-label="গুণ"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button data-k="4">৪</button><button data-k="5">৫</button><button data-k="6">৬</button>
+    <button class="op" data-k="-" aria-label="বিয়োগ"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button data-k="1">১</button><button data-k="2">২</button><button data-k="3">৩</button>
+    <button class="op" data-k="+" aria-label="যোগ"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button data-k="00">০০</button><button data-k="0">০</button><button data-k="." aria-label="দশমিক">.</button>
+    <button class="eq" data-k="=" aria-label="সমান"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></button>
+  </section>
+</main>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="বিজ্ঞাপন" hidden>
+  <div class="popbox">
+    <button class="popx" id="popX" type="button" aria-label="বন্ধ করুন" disabled></button>
+    <div class="popimg" id="popImg"></div>
+    <a class="popgo" id="popGo" target="_blank" rel="noopener noreferrer" hidden>Visit Now</a>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const BN = '০১২৩৪৫৬৭৮৯';
+let e = '', hist = '', done = false, ans = null, msg = '';
+
+/* দশমিক ভুল এড়াতে সব হিসাব BigInt ভগ্নাংশে */
+const num = s => { const [i, f = ''] = s.split('.'); return [BigInt(i + f), 10n ** BigInt(f.length)]; };
+const add = (a, b, s) => [a[0] * b[1] + s * b[0] * a[1], a[1] * b[1]];
+
+function calc(x) {
+  let first, rest;
+  if (ans && x.startsWith(ans.s) && /^[+*\/-]/.test(x.slice(ans.s.length))) {
+    first = ans.f; rest = x.slice(ans.s.length);
+  } else {
+    const m = x.match(/^-?[\d.]+/)[0];
+    first = num(m); rest = x.slice(m.length);
+  }
+  const t = rest.match(/[\d.]+|[+*\/-]/g) || [];
+  let sum = [0n, 1n], term = first, sign = 1n;
+  for (let i = 0; i < t.length; i += 2) {
+    const op = t[i], [n, d] = num(t[i + 1]);
+    if (op === '*') term = [term[0] * n, term[1] * d];
+    else if (op === '/') {
+      if (!n) throw Error('শূন্য দিয়ে ভাগ করা যায় না');
+      term = [term[0] * d, term[1] * n];
+    } else {
+      sum = add(sum, term, sign);
+      sign = op === '+' ? 1n : -1n;
+      term = [n, d];
+    }
+  }
+  return add(sum, term, sign);
+}
+
+function text([n, d]) {
+  if (d < 0n) { n = -n; d = -d; }
+  const S = 10n ** 10n, a = n < 0n ? -n : n;
+  const q = (a * S * 2n + d) / (d * 2n);
+  const i = String(q / S), f = String(q % S).padStart(10, '0').replace(/0+$/, '');
+  if (i.length > 18) throw Error('ফলাফল অনেক বড়');
+  return (n < 0n && q ? '-' : '') + i + (f && '.' + f);
+}
+
+/* বাংলা অঙ্ক ও লাখ-কোটি কমা */
+const pretty = s => s
+  .replace(/\d+(\.\d*)?/g, m => {
+    const [i, f] = m.split('.');
+    return i.replace(/\B(?=(\d\d)*\d{3}$)/g, ',') + (f !== undefined ? '.' + f : '');
+  })
+  .replace(/\d/g, d => BN[d])
+  .replace(/^-/, '−')
+  .replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ');
+
+const trimmed = () => e.replace(/[+*\/.-]+$/, '');
+const ready = x => /\d[+*\/-]/.test(x);
+const reset = () => { e = ''; hist = ''; done = false; ans = null; };
+
+function press(k) {
+  msg = '';
+  if (k === 'ac') reset();
+  else if (k === 'del') { if (done) reset(); else e = e.slice(0, -1); }
+  else if (k === '=') {
+    const x = trimmed();
+    if (ready(x)) {
+      try {
+        const f = calc(x), s = text(f);
+        hist = pretty(x) + ' ='; e = s; ans = { s, f }; done = true;
+      } catch (err) { msg = err.message; }
+    }
+  }
+  else if (!done && e.length >= 80) msg = 'হিসাবটি অনেক লম্বা হয়ে গেছে';
+  else if ('+-*/'.includes(k) && k.length === 1) {
+    done = false;
+    if (!e) { if (k === '-') e = '-'; }
+    else if (e !== '-') e = e.replace(/[+*\/.-]$/, '') + k;
+  }
+  else {
+    if (done) reset();
+    const cur = e.match(/[\d.]*$/)[0];
+    if (k === '.') { if (!cur.includes('.')) e += cur ? '.' : '0.'; }
+    else if (cur === '0') { if (+k) e = e.slice(0, -1) + +k; }
+    else {
+      const next = !cur && k === '00' ? '0' : k;
+      if ((cur + next).replace('.', '').length > 15) msg = 'সর্বোচ্চ ১৫টি অঙ্ক লেখা যাবে';
+      else e += next;
+    }
+  }
+  if (!e) ans = null;
+  render();
+}
+
+function render() {
+  $('hist').textContent = hist;
+  const v = $('val'), box = $('main');
+  v.textContent = e ? pretty(e) : '০';
+  let size = 46;
+  box.style.fontSize = size + 'px';
+  while (v.offsetWidth > box.clientWidth && size > 13) box.style.fontSize = --size + 'px';
+  let p = msg;
+  const x = trimmed();
+  if (!p && !done && ready(x)) { try { p = '= ' + pretty(text(calc(x))); } catch {} }
+  $('prev').textContent = p;
+}
+
+document.querySelector('.keys').addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (b) press(b.dataset.k);
+});
+
+addEventListener('keydown', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || popupOpen) return;
+  let k = ev.key;
+  if (k.length === 1 && BN.includes(k)) k = String(BN.indexOf(k));
+  k = { Enter: '=', Backspace: 'del', Escape: 'ac', Delete: 'ac', x: '*', X: '*' }[k] || k;
+  if (/^([0-9.=+*\/-]|del|ac)$/.test(k)) { ev.preventDefault(); press(k); }
+});
+
+/* কপি, সিলেক্ট ও জুম বন্ধ */
+const block = ev => ev.preventDefault();
+['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart', 'dblclick', 'touchmove', 'gesturestart', 'gesturechange', 'gestureend']
+  .forEach(type => document.addEventListener(type, block, { passive: false }));
+addEventListener('wheel', ev => { if (ev.ctrlKey) ev.preventDefault(); }, { passive: false });
+addEventListener('keydown', ev => {
+  if ((ev.ctrlKey || ev.metaKey) && ['+', '-', '=', '0', 'a', 'c', 'x'].includes(ev.key.toLowerCase())) ev.preventDefault();
+});
+
+/* ---------- অফলাইনে চলা ও ইনস্টল ---------- */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEvent = null;
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvent = ev; $('install').hidden = false; });
+$('install').addEventListener('click', () => {
+  if (!installEvent) return;
+  installEvent.prompt(); installEvent = null; $('install').hidden = true;
+});
+addEventListener('appinstalled', () => { $('install').hidden = true; });
+
+/* ---------- বিজ্ঞাপন: তথ্য আসে ads.json থেকে, যা অ্যাডমিন প্যানেল লেখে ---------- */
+const AD_MS = 4000, MAX_BANNERS = 25;
+const ADS_KEY = 'bc_ads:' + location.pathname.replace(/[^/]*$/, '');
+var popupOpen = false;
+let popupDone = false, banners = [], adAt = -1, adImg = null, adTimer = 0, adRun = 0;
+
+const safeSrc = p => typeof p === 'string' && /^ads\/[\w-]+\.(webp|jpe?g|png)$/i.test(p);
+const webLink = v => { try { const u = new URL(v); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
+function readAds(d) {
+  const list = d && Array.isArray(d.banners) ? d.banners.map(b => b && b.src).filter(safeSrc).slice(0, MAX_BANNERS) : [];
+  const p = d && d.popup && safeSrc(d.popup.src) ? { src: d.popup.src, link: String(d.popup.link || '') } : null;
+  return { banners: list, popup: p };
+}
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.alt = ''; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+/* চিকন ব্যানার: একটা হলে স্থির, বেশি হলে ৪ সেকেন্ড পর পর সোয়াইপ */
+async function nextBanner(run) {
+  for (let tries = 0; tries < banners.length; tries++) {
+    adAt = (adAt + 1) % banners.length;
+    let img;
+    try { img = await loadImg(banners[adAt]); } catch { continue; }
+    if (run !== adRun) return;
+    const old = adImg;
+    adImg = img;
+    if (!old) { $('ad').append(img); return; }
+    img.style.transform = 'translateX(100%)';
+    $('ad').append(img);
+    img.getBoundingClientRect();
+    img.className = old.className = 'go';
+    img.style.transform = 'translateX(0)';
+    old.style.transform = 'translateX(-100%)';
+    setTimeout(() => old.remove(), 600);
+    return;
+  }
+}
+function setBanners(list) {
+  if (list.join() === banners.join() && (adImg || !list.length)) return;
+  const run = ++adRun;
+  banners = list; adAt = -1; adImg = null;
+  clearInterval(adTimer);
+  $('ad').querySelectorAll('img').forEach(i => i.remove());
+  if (!banners.length) return;
+  nextBanner(run);
+  if (banners.length > 1) adTimer = setInterval(() => { if (!document.hidden) nextBanner(run); }, AD_MS);
+}
+
+/* বড় অ্যাড: অ্যাপ খোলার পর একবার। ১, ২, ৩ গোনার পর ক্রস */
+async function showPopup(p, since) {
+  if (popupDone || !p || !navigator.onLine) return;
+  let img;
+  try { img = await loadImg(p.src); } catch { return; }
+  if (popupDone || performance.now() - since > 10000) return;
+  popupDone = popupOpen = true;
+  const x = $('popX'), go = $('popGo'), link = webLink(p.link);
+  $('popImg').replaceChildren(img);
+  go.hidden = !link;
+  if (link) go.href = link;
+  x.disabled = true;
+  x.textContent = BN[1];
+  $('pop').hidden = false;
+  let n = 1;
+  const count = setInterval(() => {
+    if (++n <= 3) { x.textContent = BN[n]; return; }
+    clearInterval(count);
+    x.disabled = false;
+    x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  }, 1000);
+}
+$('popX').addEventListener('click', () => { popupOpen = false; $('pop').hidden = true; });
+
+async function fetchAds() {
+  const r = await fetch('ads.json?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json();
+  try { localStorage.setItem(ADS_KEY, JSON.stringify(d)); } catch {}
+  return readAds(d);
+}
+const refreshBanners = () => fetchAds().then(a => setBanners(a.banners)).catch(() => {});
+(function startAds() {
+  const since = performance.now();
+  let kept = null;
+  try { kept = JSON.parse(localStorage.getItem(ADS_KEY)); } catch {}
+  const old = readAds(kept);
+  setBanners(old.banners);
+  const fresh = fetchAds().then(a => { setBanners(a.banners); return a; });
+  const wait = new Promise(r => setTimeout(r, 3000));
+  Promise.race([fresh, wait]).then(a => a || (old.popup ? old : fresh)).catch(() => old).then(a => showPopup(a.popup, since));
+})();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshBanners(); });
+addEventListener('online', refreshBanners);
+
+addEventListener('resize', render);
+if (document.fonts) document.fonts.ready.then(render);
+render();
+</script>
+</body>
+</html>
